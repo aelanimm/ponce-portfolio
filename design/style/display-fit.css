@@ -61,7 +61,29 @@ input, select, textarea { max-width: 100%; }
     min-height: 0;
     max-height: none;
   }
-  .sidebar, .view { min-height: 0; overflow-y: auto; }
+  .sidebar { min-height: 0; overflow: hidden; }
+  .view { min-height: 0; overflow: hidden; }
+  .view > .content-viewport { height: 100%; }
+  .view .page-slider { height: 100%; }
+  .view .section-page { transform-origin: top left; }
+  .sidebar { padding: 10px 12px; gap: 10px; }
+  .sidebar .profile { padding: 10px; }
+  .sidebar .avatar-wrap { width: 68px; height: 68px; margin: 7px auto; }
+  .sidebar .avatar { width: 68px; height: 68px; }
+  .sidebar .profile h2 { margin: 7px 0 2px; font-size: 17px; }
+  .sidebar .profile p { margin: 5px 0; font-size: 10px; line-height: 1.4; }
+  .sidebar .profile .pills { gap: 4px; }
+  .sidebar .profile .pill { padding: 4px 6px; font-size: 8px; }
+  .sidebar .folders h3 { margin: 2px 0 7px; }
+  .sidebar .folder { padding: 6px 8px; font-size: 10px; }
+  .sidebar .memo { padding: 9px 10px; font-size: 10px; }
+  .view:has(.project-grid) { padding: 16px 22px; }
+  .view:has(.project-grid) .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .view:has(.project-grid) .project-art { height: clamp(76px, 12vh, 108px); }
+  .view:has(.project-grid) .project-body { padding: 10px; }
+  .view:has(.project-grid) .project-body h3 { font-size: 13px; }
+  .view:has(.project-grid) .project-body p { margin: 6px 0; font-size: 10px; line-height: 1.4; }
+  .view:has(.project-grid) .project-actions { margin-top: 7px; }
   .statusbar { flex: 0 0 auto; }
   .desktop-shortcuts { display: none; }
 }

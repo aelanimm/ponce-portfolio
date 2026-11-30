@@ -7,6 +7,46 @@ let anchorController;
 let refreshOnLoad;
 let disposed = false;
 
+const stackSection = document.querySelector('.stack');
+if (stackSection) {
+  const pills = [...stackSection.querySelectorAll('.stack-pill')];
+  const touchLayout = window.matchMedia('(max-width: 639px)');
+  const setTooltipOffset = (pill) => {
+    const tip = pill.querySelector('.stack-tooltip');
+    if (!tip) return;
+    pill.style.setProperty('--tip-shift', '0px');
+    const rect = tip.getBoundingClientRect();
+    const shift = rect.left < 16 ? 16 - rect.left : rect.right > innerWidth - 16 ? innerWidth - 16 - rect.right : 0;
+    pill.style.setProperty('--tip-shift', `${shift}px`);
+  };
+  const closePills = (except) => pills.forEach((pill) => {
+    if (pill === except) return;
+    pill.classList.remove('is-active');
+    pill.setAttribute('aria-expanded', 'false');
+    pill.style.removeProperty('--tip-shift');
+  });
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      if (!touchLayout.matches) return;
+      const open = !pill.classList.contains('is-active');
+      closePills(pill);
+      pill.classList.toggle('is-active', open);
+      pill.setAttribute('aria-expanded', String(open));
+      if (open) setTooltipOffset(pill);
+      else pill.style.removeProperty('--tip-shift');
+    });
+    pill.addEventListener('focus', () => setTooltipOffset(pill));
+    pill.addEventListener('mouseenter', () => setTooltipOffset(pill));
+  });
+  document.addEventListener('click', (event) => {
+    if (touchLayout.matches && !event.target.closest('.stack-pill')) closePills();
+  });
+  window.addEventListener('resize', () => {
+    const active = pills.find((pill) => pill.classList.contains('is-active'));
+    if (active) setTooltipOffset(active);
+  });
+}
+
 function initLandingScroll() {
   if (context || disposed) return;
   if (!gsap || !ScrollTrigger || !ScrollSmoother) return;
@@ -21,6 +61,14 @@ function initLandingScroll() {
       smooth: 1,
       effects: true,
       smoothTouch: 0.1
+    });
+
+    // Tighten the fixed navigation as the hero gives way to the next section.
+    ScrollTrigger.create({
+      trigger: '.hero',
+      start: () => window.matchMedia('(max-width: 800px)').matches ? 'top top-=96' : 'bottom top',
+      end: 'max',
+      toggleClass: { targets: '.site-nav', className: 'is-compact' }
     });
 
     projectMedia = gsap.matchMedia();
