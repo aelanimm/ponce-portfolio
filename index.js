@@ -293,10 +293,9 @@ mobileNavBreakpoint.addEventListener('change',event=>{
 function clock(){document.querySelector('#clock').textContent=new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}
 clock();setInterval(clock,1000);
 
-const themeButton=document.querySelector('#theme-button');
-const themeMenu=document.querySelector('#theme-menu');
-themeMenu.querySelectorAll('b, [data-theme-choice], hr').forEach(item=>item.remove());
-themeButton.addEventListener('click',()=>{const open=themeMenu.hidden;themeMenu.hidden=!open;themeButton.setAttribute('aria-expanded',String(open))});
-document.querySelectorAll('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{document.body.dataset.palette=button.dataset.themeChoice;document.querySelectorAll('[data-theme-choice] .check').forEach(check=>check.textContent='');button.querySelector('.check').textContent='✓';}));
-document.querySelector('#dark-toggle').addEventListener('click',()=>document.body.classList.toggle('dark-mode'));
-document.addEventListener('click',event=>{if(!event.target.closest('.theme-wrap')){themeMenu.hidden=true;themeButton.setAttribute('aria-expanded','false')}});
+const darkToggle=document.querySelector('#dark-toggle');
+darkToggle.setAttribute('aria-checked',String(document.body.classList.contains('dark-mode')));
+darkToggle.addEventListener('click',()=>{
+  const enabled=document.body.classList.toggle('dark-mode');
+  darkToggle.setAttribute('aria-checked',String(enabled));
+});

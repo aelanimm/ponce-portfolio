@@ -7,45 +7,188 @@ let anchorController;
 let refreshOnLoad;
 let disposed = false;
 
-const stackSection = document.querySelector('.stack');
-if (stackSection) {
-  const pills = [...stackSection.querySelectorAll('.stack-pill')];
-  const touchLayout = window.matchMedia('(max-width: 639px)');
-  const setTooltipOffset = (pill) => {
-    const tip = pill.querySelector('.stack-tooltip');
-    if (!tip) return;
-    pill.style.setProperty('--tip-shift', '0px');
-    const rect = tip.getBoundingClientRect();
-    const shift = rect.left < 16 ? 16 - rect.left : rect.right > innerWidth - 16 ? innerWidth - 16 - rect.right : 0;
-    pill.style.setProperty('--tip-shift', `${shift}px`);
-  };
-  const closePills = (except) => pills.forEach((pill) => {
-    if (pill === except) return;
-    pill.classList.remove('is-active');
-    pill.setAttribute('aria-expanded', 'false');
-    pill.style.removeProperty('--tip-shift');
-  });
-  pills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      if (!touchLayout.matches) return;
-      const open = !pill.classList.contains('is-active');
-      closePills(pill);
-      pill.classList.toggle('is-active', open);
-      pill.setAttribute('aria-expanded', String(open));
-      if (open) setTooltipOffset(pill);
-      else pill.style.removeProperty('--tip-shift');
-    });
-    pill.addEventListener('focus', () => setTooltipOffset(pill));
-    pill.addEventListener('mouseenter', () => setTooltipOffset(pill));
-  });
-  document.addEventListener('click', (event) => {
-    if (touchLayout.matches && !event.target.closest('.stack-pill')) closePills();
-  });
-  window.addEventListener('resize', () => {
-    const active = pills.find((pill) => pill.classList.contains('is-active'));
-    if (active) setTooltipOffset(active);
-  });
+const sectionRoutes = new Map([
+  ['/hero', 'intro'],
+  ['/about', 'about'],
+  ['/expertise', 'expertise'],
+  ['/work', 'work'],
+  ['/tools', 'tools'],
+  ['/contact', 'contact']
+]);
+const normalizeRoute = (pathname) => pathname.replace(/\/+$/, '') || '/';
+const siteNav = document.querySelector('.site-nav');
+const navMenuToggle = document.querySelector('.nav-menu-toggle');
+
+function closeNavMenu() {
+  siteNav?.classList.remove('menu-open');
+  navMenuToggle?.setAttribute('aria-expanded', 'false');
+  if (navMenuToggle) {
+    navMenuToggle.textContent = 'MENU';
+    navMenuToggle.setAttribute('aria-label', 'Open navigation menu');
+  }
 }
+
+navMenuToggle?.addEventListener('click', () => {
+  const open = !siteNav.classList.contains('menu-open');
+  siteNav.classList.toggle('menu-open', open);
+  navMenuToggle.setAttribute('aria-expanded', String(open));
+  navMenuToggle.textContent = open ? 'CLOSE' : 'MENU';
+  navMenuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+});
+
+document.addEventListener('click', (event) => {
+  if (siteNav && !siteNav.contains(event.target)) closeNavMenu();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeNavMenu();
+});
+
+function navigateToSection(pathname, { updateHistory = true, animate = true } = {}) {
+  const route = normalizeRoute(pathname);
+  const sectionId = sectionRoutes.get(route);
+  const target = sectionId && document.getElementById(sectionId);
+  if (!target) return false;
+
+  if (updateHistory && location.pathname !== route) history.pushState(null, '', route);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (smoother) smoother.scrollTo(target, animate && !reduceMotion, 'top top');
+  else target.scrollIntoView({ behavior: animate && !reduceMotion ? 'smooth' : 'instant', block: 'start' });
+  return true;
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target instanceof Element ? event.target.closest('a[data-route]') : null;
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url = new URL(link.href, location.href);
+  if (url.origin !== location.origin || !sectionRoutes.has(normalizeRoute(url.pathname))) return;
+  event.preventDefault();
+  closeNavMenu();
+  navigateToSection(url.pathname);
+});
+
+window.addEventListener('popstate', () => navigateToSection(location.pathname, { updateHistory: false, animate: true }));
+
+function openCurrentSectionRoute() {
+  requestAnimationFrame(() => navigateToSection(location.pathname, { updateHistory: false, animate: false }));
+}
+
+const expertiseCards = [...document.querySelectorAll('.expertise .skill-card')];
+expertiseCards.forEach((card) => {
+  const activate = () => expertiseCards.forEach((item) => item.classList.toggle('is-active', item === card));
+  card.addEventListener('pointerenter', activate);
+  card.addEventListener('focusin', activate);
+});
+
+const wheelLists = {
+  tools: ['React & Next.js', 'React Native / Expo', 'Tailwind CSS', 'Vite', 'GSAP', 'Node.js & Express', 'PostgreSQL', 'Supabase', 'Docker', 'Git & GitHub', 'Vercel', 'AWS', 'Figma'],
+  languages: ['TypeScript', 'JavaScript', 'HTML / CSS', 'SQL', 'Java']
+};
+const wheelProjects = {
+  tools: {
+    'React & Next.js': 'Aral Space · PawWiz · Machete’s Barbershop',
+    'React Native / Expo': 'Aral Space',
+    'Tailwind CSS': 'Aral Space · PawWiz',
+    Vite: 'Portfolio · PawWiz',
+    GSAP: 'Portfolio',
+    'Node.js & Express': 'PawWiz · Aral Space',
+    PostgreSQL: 'PawWiz · Machete’s Barbershop · Aral Space',
+    Supabase: 'Machete’s Barbershop · Aral Space',
+    Docker: 'Machete’s Barbershop',
+    'Git & GitHub': 'All Projects',
+    Vercel: 'Machete’s Barbershop · Web Apps',
+    AWS: 'Academic Cloud Labs',
+    Figma: 'Machete’s Barbershop · UI Prototypes'
+  },
+  languages: {
+    TypeScript: 'Aral Space · PawWiz',
+    JavaScript: 'Portfolio · Web Configs',
+    'HTML / CSS': 'Portfolio · Web Interfaces',
+    SQL: 'Aral Space · PawWiz · Machete’s Barbershop',
+    Java: 'DaintySuds'
+  }
+};
+const wheelSection = document.querySelector('.tools-wheel-section');
+const wheelItems = wheelSection?.querySelector('[data-wheel-items]');
+const wheelProjectsReadout = wheelSection?.querySelector('[data-wheel-projects]');
+const wheelCount = wheelSection?.querySelector('[data-wheel-count]');
+const wheelProgress = wheelSection?.querySelector('[data-wheel-progress]');
+const wheelLive = wheelSection?.querySelector('[data-wheel-live]');
+const wheelToggle = wheelSection?.querySelector('.tools-wheel-toggle');
+const wheelModeButtons = [...(wheelSection?.querySelectorAll('[data-wheel-mode]') ?? [])];
+let wheelMode = 'tools';
+let wheelIndex = 0;
+let wheelPosition = 0;
+let wheelTrigger;
+let wheelIntro;
+let wheelIntroObserver;
+let expertiseIntroObserver;
+let wheelAnnouncedMode = '';
+let wheelAnnouncedIndex = -1;
+let wheelSwitchTimer;
+
+function renderToolsWheel(position = wheelPosition) {
+  if (!wheelItems) return;
+  const list = wheelLists[wheelMode];
+  const spacing = Math.min(360, Math.max(118, window.innerWidth * 0.22));
+  const angleStep = 0.35;
+  const radius = spacing / Math.sin(angleStep);
+  let items = [...wheelItems.children];
+  if (items.length !== list.length) {
+    wheelItems.replaceChildren();
+    items = list.map(() => {
+      const item = document.createElement('span');
+      item.className = 'tools-wheel-item';
+      wheelItems.append(item);
+      return item;
+    });
+  }
+
+  items.forEach((item, index) => {
+    let offset = index - position;
+    if (offset > list.length / 2) offset -= list.length;
+    else if (offset < -list.length / 2) offset += list.length;
+    const angle = offset * angleStep;
+    const active = index === wheelIndex;
+    item.className = `tools-wheel-item${active ? ' is-center' : ''}`;
+    if (item.textContent !== list[index]) item.textContent = list[index];
+    item.style.setProperty('--x', `${Math.sin(angle) * radius}px`);
+    item.style.setProperty('--curve', `${(1 - Math.cos(angle)) * radius}px`);
+    item.style.setProperty('--tilt', `${-angle * 0.7}rad`);
+    item.style.setProperty('--scale', String(1 - Math.abs(offset) * 0.11));
+    item.style.setProperty('--opacity', String(Math.max(0, 0.72 - Math.abs(offset) * 0.2)));
+    item.setAttribute('aria-hidden', String(Math.abs(offset) > 2.2 || !active));
+    item.classList.toggle('is-near', Math.abs(offset) <= 2.2);
+  });
+  if (wheelCount) wheelCount.textContent = `${String(wheelIndex + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+  if (wheelProgress) wheelProgress.style.width = `${list.length > 1 ? position / (list.length - 1) * 100 : 100}%`;
+  if (wheelProjectsReadout) wheelProjectsReadout.textContent = wheelProjects[wheelMode][list[wheelIndex]] ?? 'Portfolio Projects';
+  if (wheelLive && (wheelAnnouncedMode !== wheelMode || wheelAnnouncedIndex !== wheelIndex)) {
+    wheelLive.textContent = `${wheelMode === 'tools' ? 'Tool' : 'Language'} ${wheelIndex + 1} of ${list.length}: ${list[wheelIndex]}. Used in: ${wheelProjects[wheelMode][list[wheelIndex]] ?? 'Portfolio Projects'}.`;
+    wheelAnnouncedMode = wheelMode;
+    wheelAnnouncedIndex = wheelIndex;
+  }
+}
+
+wheelModeButtons.forEach((button) => button.addEventListener('click', () => {
+  const nextMode = button.dataset.wheelMode;
+  if (!wheelLists[nextMode] || nextMode === wheelMode) return;
+  wheelMode = nextMode;
+  wheelToggle?.classList.toggle('is-language-mode', wheelMode === 'languages');
+  wheelModeButtons.forEach((modeButton) => modeButton.setAttribute('aria-pressed', String(modeButton === button)));
+  wheelPosition = wheelTrigger ? wheelTrigger.progress * (wheelLists[wheelMode].length - 1) : 0;
+  wheelIndex = Math.round(wheelPosition);
+  renderToolsWheel(wheelPosition);
+  if (wheelItems && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.clearTimeout(wheelSwitchTimer);
+    wheelItems.classList.remove('is-switching');
+    void wheelItems.offsetWidth;
+    wheelItems.classList.add('is-switching');
+    wheelSwitchTimer = window.setTimeout(() => wheelItems.classList.remove('is-switching'), 300);
+  }
+}));
+window.addEventListener('resize', renderToolsWheel);
+renderToolsWheel();
 
 function initLandingScroll() {
   if (context || disposed) return;
@@ -70,6 +213,23 @@ function initLandingScroll() {
       end: 'max',
       toggleClass: { targets: '.site-nav', className: 'is-compact' }
     });
+
+    const expertiseGrid = document.querySelector('.expertise .skill-grid');
+    if (expertiseGrid && expertiseCards.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let expertiseIntro;
+      expertiseIntroObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.intersectionRatio >= 0.18)) return;
+        expertiseIntro?.kill();
+        gsap.set(expertiseCards, { clearProps: 'transform,opacity,visibility' });
+        expertiseIntro = gsap.timeline();
+        expertiseIntro.fromTo(
+          expertiseCards,
+          { autoAlpha: 0, scale: 0.82, y: 34, transformOrigin: 'center center' },
+          { autoAlpha: 1, scale: 1, y: 0, duration: 0.62, stagger: 0.1, ease: 'back.out(1.5)', clearProps: 'transform,opacity,visibility' }
+        );
+      }, { threshold: 0.18 });
+      expertiseIntroObserver.observe(expertiseGrid);
+    }
 
     projectMedia = gsap.matchMedia();
     projectMedia.add('(min-width: 801px) and (prefers-reduced-motion: no-preference)', () => {
@@ -112,6 +272,46 @@ function initLandingScroll() {
         if (progressBar) progressBar.setAttribute('aria-valuenow', '0');
       };
     });
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      wheelIntro = gsap.timeline({ paused: true });
+      wheelIntro.fromTo(
+        [wheelToggle, wheelItems, wheelProjectsReadout, wheelSection?.querySelector('.tools-wheel-footer')].filter(Boolean),
+        { autoAlpha: 0, scale: 0.72, y: 28, transformOrigin: 'center center' },
+        { autoAlpha: 1, scale: 1, y: 0, duration: 0.72, stagger: 0.09, ease: 'back.out(1.7)' }
+      );
+    }
+
+    wheelTrigger = ScrollTrigger.create({
+      id: 'tools-wheel-spin',
+      trigger: wheelSection,
+      start: 'top top',
+      end: () => `+=${(Math.max(...Object.values(wheelLists).map((list) => list.length)) - 1) * 220}`,
+      pin: true,
+      scrub: 0.25,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      snap: {
+        snapTo: (progress) => {
+          const steps = wheelLists[wheelMode].length - 1;
+          return steps ? Math.round(progress * steps) / steps : 0;
+        },
+        duration: 0.22,
+        ease: 'power1.inOut'
+      },
+      onUpdate(self) {
+        wheelPosition = self.progress * (wheelLists[wheelMode].length - 1);
+        wheelIndex = Math.round(wheelPosition);
+        renderToolsWheel(wheelPosition);
+      }
+    });
+
+    if (wheelIntro && wheelSection && 'IntersectionObserver' in window) {
+      wheelIntroObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.intersectionRatio >= 0.15)) wheelIntro.restart();
+      }, { threshold: 0.15 });
+      wheelIntroObserver.observe(wheelSection.querySelector('.tools-wheel') ?? wheelSection);
+    }
 
     anchorController = new AbortController();
     document.addEventListener('click', (event) => {
@@ -194,6 +394,11 @@ function cleanupLandingScroll() {
   refreshOnLoad = undefined;
   projectMedia?.revert();
   projectMedia = undefined;
+  wheelIntroObserver?.disconnect();
+  wheelIntroObserver = undefined;
+  expertiseIntroObserver?.disconnect();
+  expertiseIntroObserver = undefined;
+  wheelIntro = undefined;
   smoother?.kill();
   smoother = undefined;
   context?.revert();
@@ -202,8 +407,10 @@ function cleanupLandingScroll() {
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initLandingScroll, { once: true });
+  document.addEventListener('DOMContentLoaded', openCurrentSectionRoute, { once: true });
 } else {
   initLandingScroll();
+  openCurrentSectionRoute();
 }
 
 window.addEventListener('pagehide', (event) => {
