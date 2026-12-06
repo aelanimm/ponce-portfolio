@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./landing.css">
+  <link rel="stylesheet" href="./design/style/page-transition.css">
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
@@ -19,14 +20,14 @@
   <header class="site-nav" aria-label="Site navigation">
     <a class="brand" href="#top" aria-label="AYLA.DEV home"><span>AYLA.DEV</span></a>
     <nav class="nav-links" aria-label="Main navigation">
-      <a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#about">About</a>
+      <a href="#expertise">Expertise</a><a href="#work">Work</a><a href="#about">About</a>
       <a class="nav-cta" href="/portfolio.html">LAUNCH PORTFOLIO <span aria-hidden="true">&#8599;</span></a>
     </nav>
   </header>
 
   <div id="smooth-wrapper">
     <main id="smooth-content">
-      <section class="hero band-yellow" id="about">
+      <section class="hero band-yellow" id="intro">
         <div class="shell hero-shell">
           <div class="hero-topline">
             <p class="label-chip">[ HELLO! I'M AYLA ISABEL A. PONCE ]</p>
@@ -35,11 +36,24 @@
           <h1 class="poster hero-title"><span>CODE</span><span class="inverted">WITH</span><span>CREATIVITY</span></h1>
           <div class="hero-bottom">
             <p class="hero-copy">I&#8217;m a fourth-year IT student who likes making software useful, clear, and dependable. I work across full-stack development, DevOps, QA, and visual design.</p>
-            <div class="button-row">
-              <a class="button button-pink" href="/portfolio.html">Launch Portfolio <span aria-hidden="true">&#8599;</span></a>
-              <a class="button button-white" href="/portfolio.html">Open AYLA_OS resume <span aria-hidden="true">&#8595;</span></a>
-            </div>
           </div>
+        </div>
+      </section>
+
+      <section class="about-editorial" id="about" aria-labelledby="about-title">
+        <div class="about-paper">
+          <div class="about-copy">
+            <p class="about-kicker">DREAMED OF BEING AN ARTIST</p>
+            <p class="about-byline">AYLA PONCE &nbsp;·&nbsp; ART / TECHNOLOGY</p>
+            <h2 id="about-title">They told me to pick between art and technology—so I chose to build the space where they collide.</h2>
+            <p class="about-description">I’m a fourth-year Information Technology student who enjoys bringing creative thinking into practical software. I move between planning flows in Figma, building and testing systems, and creating visual content. The best work, to me, makes useful technology feel clear and human.</p>
+            <span class="about-edition">A NOTE ON HOW I MAKE THINGS &nbsp; / &nbsp; 2026</span>
+          </div>
+          <svg class="about-pixel-art" viewBox="0 0 220 250" role="img" aria-label="Pixel art diamond made of stepped blocks">
+            <path d="M110 18h18v18h18v18h18v18h18v18h18v18h-18v18h-18v18h-18v18h-18v18h-18v18H92v-18H74v-18H56v-18H38v-18H20v-18h18V90h18V72h18V54h18V36h18z" fill="#f2c928"/>
+            <path d="M110 54h18v18h18v18h18v18h-18v18h-18v18h-18v18H92v-18H74v-18H56v-18h18V90h18V72h18z" fill="#f2f2f2"/>
+            <path d="M20 210h18v18H20zm36-18h18v18H56zm36-18h18v18H92zm72 18h18v18h-18zm18-36h18v18h-18z" fill="#f2c928"/>
+          </svg>
         </div>
       </section>
 

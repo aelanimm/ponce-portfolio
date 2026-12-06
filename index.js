@@ -213,12 +213,18 @@ document.querySelectorAll('.shortcut-control').forEach(control=>{
   });
 });
 function returnToCover(){
-  if(!document.body.classList.contains('os-open'))return;
+  if(!document.body.classList.contains('os-open')||document.body.classList.contains('os-shutting-down'))return;
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.add('os-shutting-down');
   playTaskbarMotion('taskbar-rise');
-  document.body.classList.remove('os-open');
-  coverScreen.setAttribute('aria-hidden','false');
+  const finishShutdown=()=>{
+    document.body.classList.remove('os-open','os-shutting-down');
+    coverScreen.setAttribute('aria-hidden','false');
+  };
+  if(reduceMotion)finishShutdown();
+  else setTimeout(finishShutdown,450);
 }
-document.querySelector('#cover-window').addEventListener('click',()=>enterOS('about'));
+document.querySelector('#cover-window').addEventListener('click',event=>{if(!event.target.closest('[data-shutdown]'))enterOS('about')});
 document.querySelector('#enter-os').addEventListener('click',event=>{
   event.stopPropagation();
   openSystemWithLoader('about');
@@ -235,7 +241,7 @@ document.querySelector('.cover-close').addEventListener('click',event=>{
 document.querySelectorAll('.shortcut-control[data-open]').forEach(shortcut=>shortcut.addEventListener('click',()=>enterOS(shortcut.dataset.open)));
 document.querySelector('.home-control').addEventListener('click',returnToCover);
 document.querySelector('.os-close').addEventListener('click',returnToCover);
-document.addEventListener('click',e=>{const button=e.target.closest('[data-section]');if(button)showSection(button.dataset.section)});
+document.addEventListener('click',e=>{const shutdown=e.target.closest('[data-shutdown]');if(shutdown){if(document.body.classList.contains('landing-shutdown'))return;const crossPageTransition=CSS.supports('view-transition-name: root');if(!crossPageTransition)document.body.classList.add('landing-shutdown');const delay=crossPageTransition||window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:420;setTimeout(()=>window.location.assign('/'),delay);return}const button=e.target.closest('[data-section]');if(button)showSection(button.dataset.section)});
 function setMobileMenuOpen(open,returnFocus=false){
   if(open&&(!mobileNavBreakpoint.matches||!document.body.classList.contains('os-open')))return;
   mobileMenuOpen=open;
