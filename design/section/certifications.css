@@ -1,1 +1,23 @@
-.cert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cert{background:white;border:var(--line);border-radius:10px;padding:15px;box-shadow:3px 3px 0 var(--ink)}.cert-badge{font-size:23px}.cert h3{font-size:13px;margin:8px 0 5px}.cert p{font:10px var(--mono);color:#666}
+.cert-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.cert-card{min-width:0;padding:0;display:flex;flex-direction:column;text-align:left;border:var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.cert-card:hover,.cert-card:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.cert-card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.cert-thumbnail{display:block;width:100%;height:125px;object-fit:cover;object-position:center;background:#f4f5fa}
+.cert-card-content{min-height:156px;padding:11px;display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px}
+.cert-card-content strong{font-size:13px;line-height:1.4}
+.cert-card-content>span{color:#5c5b69;font-size:10px;line-height:1.55}
+.cert-card-content small{margin-top:auto;padding:5px 7px;border:1px solid var(--ink);border-radius:6px;background:#f3f4fb;font:9px var(--mono)}
+.certificate-detail-dialog{width:min(900px,calc(100vw - 32px));max-height:min(92dvh,900px);margin:auto;padding:0;overflow:auto;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.certificate-detail-dialog[open]{animation:detail-pop-in .3s cubic-bezier(.2,.8,.2,1) both}
+.certificate-detail-dialog::backdrop{background:rgba(15,16,25,.68);backdrop-filter:blur(3px)}
+.certificate-detail-dialog[open]::backdrop{animation:detail-backdrop-in .22s ease-out both}
+.certificate-detail-inner{position:relative;padding:clamp(18px,4vw,28px)}
+.certificate-detail-inner h2{margin:14px 48px 6px 0;font-size:clamp(19px,3vw,27px);line-height:1.25}
+.certificate-detail-inner p{margin:0 48px 16px 0;color:#5c5b69;font-size:13px;line-height:1.6}
+#certificate-detail-image{display:block;width:100%;max-height:65dvh;object-fit:contain;background:#f4f5fa;border:1px solid #e3e4eb}
+@media(prefers-reduced-motion:reduce){.certificate-detail-dialog[open],.certificate-detail-dialog[open]::backdrop{animation:none}}
+.certificate-detail-dialog.is-closing{animation:detail-pop-out .22s ease-in both}
+.certificate-detail-dialog.is-closing::backdrop{animation:detail-backdrop-out .22s ease-in both}
+@media(prefers-reduced-motion:reduce){.certificate-detail-dialog.is-closing,.certificate-detail-dialog.is-closing::backdrop{animation:none}}
+@media(max-width:900px){.cert-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cert-grid{grid-template-columns:minmax(0,1fr)}.cert-thumbnail{height:150px}}

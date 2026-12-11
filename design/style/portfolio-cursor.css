@@ -14,6 +14,8 @@ html.custom-cursor-active :is(input, textarea, select, [contenteditable="true"])
   will-change: transform;
 }
 .portfolio-cursor.is-hidden { visibility: hidden; }
+html:not(.custom-cursor-active) .portfolio-cursor { visibility: hidden !important; }
+html.detail-dialog-open .grid-cursor-stamp { display: none !important; }
 .portfolio-cursor-arrow {
   display: block;
   width: 30px;
