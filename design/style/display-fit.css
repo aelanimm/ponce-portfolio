@@ -84,6 +84,12 @@ input, select, textarea { max-width: 100%; }
   .view:has(.project-grid) .project-body h3 { font-size: 13px; }
   .view:has(.project-grid) .project-body p { margin: 6px 0; font-size: 10px; line-height: 1.4; }
   .view:has(.project-grid) .project-actions { margin-top: 7px; }
+  .view:has(.cert-grid) { padding: 16px 22px; }
+  .view:has(.cert-grid) .cert-thumbnail { height: clamp(62px, 9vh, 96px); }
+  .view:has(.cert-grid) .cert-card-content { min-height: 0; padding: 8px; gap: 5px; }
+  .view:has(.cert-grid) .cert-card-content strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 1.3; }
+  .view:has(.cert-grid) .cert-card-content > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 9px; line-height: 1.35; }
+  .view:has(.cert-grid) .cert-card-content small { padding: 4px 6px; font-size: 8px; }
   .statusbar { flex: 0 0 auto; }
   .desktop-shortcuts { display: none; }
 }

@@ -324,3 +324,86 @@ body.dark-mode .card-hover.card-hover:focus-visible {
 body.dark-mode .card-hover.card-hover:active {
   box-shadow: 2px 2px 0 var(--shadow-hover, #ff3f7f);
 }
+
+/* Complete the dark theme for skill chips, certificate cards, and detail dialogs. */
+body.dark-mode .skill-mapping {
+  background: #252733;
+  border-color: #3b3d49;
+  color: #f5f5fa;
+}
+
+body.dark-mode .skill-mapping b,
+body.dark-mode .cert-card-content strong {
+  color: #f5f5fa;
+}
+
+body.dark-mode .cert-card {
+  background: #1b1c26;
+  border-color: #353744;
+  color: #f5f5fa;
+  box-shadow: none;
+}
+
+body.dark-mode .cert-card-content > span {
+  color: #c7c9d4;
+}
+
+body.dark-mode .cert-card-content small {
+  background: #292b36;
+  border-color: #454754;
+  color: #e5e6ed;
+}
+
+body.dark-mode .project-art {
+  color: #161522;
+}
+
+body.dark-mode .project-detail-dialog,
+body.dark-mode .certificate-detail-dialog {
+  background: #1b1c26;
+  border-color: #3b3d49;
+  color: #f5f5fa;
+  box-shadow: 8px 8px 0 #08090d;
+  color-scheme: dark;
+}
+
+body.dark-mode .project-detail-dialog p,
+body.dark-mode .certificate-detail-dialog p {
+  color: #c7c9d4;
+}
+
+body.dark-mode .project-detail-chips .tag {
+  background: #292b36;
+  border-color: #454754;
+  color: #f5f5fa;
+}
+
+body.dark-mode #certificate-detail-image {
+  background: #111217;
+  border-color: #3b3d49;
+}
+
+body.dark-mode .project-detail-close {
+  border-color: #454754;
+  box-shadow: 2px 2px 0 #08090d;
+}
+
+body.dark-mode .business-card-back {
+  background: #1b1c26;
+  color: #f5f5fa;
+  border-color: #111217;
+}
+
+body.dark-mode .business-card-back .business-card-links a {
+  background: #252733;
+  border-color: #454754;
+  color: #f5f5fa;
+  box-shadow: 3px 3px 0 #090a0f;
+}
+
+body.dark-mode .business-card-back .business-card-links a:hover,
+body.dark-mode .business-card-back .business-card-links a:focus-visible {
+  background: #ff3b7a;
+  color: #161522;
+  box-shadow: 5px 5px 0 #090a0f;
+}
